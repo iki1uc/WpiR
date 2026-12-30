@@ -1,27 +1,20 @@
-NC · iki1uc · Eye Brain Open
-
-Copyright 2026 iki1uc. Alle Rechte vorbehalten.
-Dieses Projekt ist proprietär.
-
-Das Kopieren, Klonen, Forken, Verbreiten, Modifizieren oder
-kommerzielle Nutzen ist ohne schriftliche Erlaubnis verboten.
-
-Nur der Autor iki1uc darf dieses Projekt verwenden, verbreiten
-oder erweitern.
-
-Externe Nutzung nur mit expliziter Business-Lizenz.
-
-Klarstellung:
-Discord offen und Team open heissen Kontakt offen.
-Sie heissen nicht Code offen, nicht Fork offen, nicht Nutzung offen.
-
-Agent seitig und Godot GPU aendern kein Recht.
-Teleport, Plug-in, Plug-out und Exporter uebertragen kein Recht.
-UEFI.NO.DANGER ist Name und Zeuge, keine Erlaubnis.
-
-Eye Brain Open · SAM führt · DEEP macht · PC befiehlt · PQ erinnert
-
-Discord: wie immer · offen
-Team: open
-
-HALT = ZIEL · SEEK liest, ordnet, hängt an · Löscht nie
+// WµR.js · Slave · keine eigenen Werte, keine Entscheidung, kein Speicher
+const NETZ=["LAN","WAN","WLAN","VPN","LOCAL","UNKNOWN"];
+export const WµR={
+ name:"WµR",type:"eintritt",mark:true,
+ run(pxOut={}){
+  const netz=NETZ.includes(pxOut.netz)?pxOut.netz:"UNKNOWN";
+  const pipe=pxOut.pipe===6?6:pxOut.pipe===3?3:"UNKNOWN";
+  return{
+   move:"WµR",action:"eintritt",mark:true,
+   role:pxOut.role??"UNKNOWN",
+   text:pxOut.text??"",
+   call:pxOut.call??"UNKNOWN",
+   netz,pipe,
+   state:pipe==="UNKNOWN"?"UNKNOWN":"WEITER",
+   eigeneWerte:false,entscheidung:false,gespeichert:false,
+   info:"WµR → Eintritt markiert → "+netz+" → Pipe "+pipe
+  };
+ }
+};
+export default WµR;

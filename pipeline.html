@@ -1,0 +1,27 @@
+
+Nc Wpir Pipeline36
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NC.WpiR.PIPELINE36</title><style>body{background:#050805;color:#f2ead1;font:14px ui-monospace,monospace;padding:1.5em;max-width:60em;margin:auto}.grid{display:grid;grid-template-columns:1fr 1fr;gap:1em}@media(max-width:700px){.grid{grid-template-columns:1fr}}.box{border:1px solid #2a3a25;border-radius:10px;padding:1em}button{border:1px solid #00ff41;background:none;color:#00ff41;padding:.5em 1em;cursor:pointer;font-weight:700;margin:3px}button.on{background:#00ff41;color:#050805}input,select{background:#0a0d08;border:1px solid #2a3a25;color:#f2ead1;padding:.5em}#log{color:#9cb09b}</style></head><body>
+<h1>NC.WpiR · PIPELINE 3 + 6</h1><p>Slave. Erzeugt keine Werte, entscheidet nicht, leitet weiter. Ergebnis vom echten Modul oder UNKNOWN.</p>
+<p><label>call </label><input id="call" value="RAM STATE"> <button id="p3" class="on">PIPE 3</button><button id="p6">PIPE 6</button> <button id="go">WEITERREICHEN</button></p>
+<div class="grid"><section class="box"><h2>PIPELINE 3 · Hardware</h2><div id="list3"></div></section>
+<section class="box"><h2>PIPELINE 6 · Erweitert</h2><div id="list6"></div></section></div>
+<p id="out">UNKNOWN · noch kein Zugriff</p><ol id="log"></ol>
+<script>'use strict';
+var P3={"RAM": ["BLOCK", "CACHE", "FLOW", "STATE"], "CPU": ["LOAD", "CYCLE", "ENERGY", "STATE"], "GPU": ["FRONT", "DEPTH", "FLOW", "CORE"], "ROM": ["READ", "WRITE", "HOLD", "BENCH"], "PORT": ["MA³-Verbindung"], "CALL": ["Ablage"]},P6=["externe Aufgaben", "PORT CONNECT", "MA³-Ableitungen", "BENCH-Weiterleitungen", "komplexe Aufgaben"],pipe=3,n=0,seen={};
+function log(t){var li=document.createElement('li');li.textContent=t;document.getElementById('log').append(li)}
+Object.keys(P3).forEach(function(k){var d=document.createElement('div');d.textContent=k+' → '+P3[k].join(' / ');document.getElementById('list3').append(d)});
+P6.forEach(function(k){var d=document.createElement('div');d.textContent=k;document.getElementById('list6').append(d)});
+function setPipe(p){pipe=p;document.getElementById('p3').className=p===3?'on':'';document.getElementById('p6').className=p===6?'on':'';log('PIPE '+p+' gewaehlt (Wunsch)')}
+document.getElementById('p3').onclick=function(){setPipe(3)};
+document.getElementById('p6').onclick=function(){setPipe(6)};
+// WpiR Slave: klassifizieren = nur Adresse lesen, kein Wert erfinden
+function classify(call){var w=call.trim().split(/\s+/)[0].toUpperCase();
+ if(P3[w])return{pipe:3,modul:w};return{pipe:6,modul:'extern'}}
+document.getElementById('go').onclick=function(){
+ var call=document.getElementById('call').value.trim(),id='W'+(++n),c=classify(call);
+ if(c.pipe!==pipe){document.getElementById('out').textContent='HALT · Wunsch PIPE '+pipe+' != Adresse PIPE '+c.pipe+' · nicht weitergeleitet';log(id+' HALT Wunsch!=Adresse');return}
+ var q={call:call,pipe:pipe,state:'ANGENOMMEN',modul:c.modul,ergebnis:'UNKNOWN · echtes Modul nicht dran'};
+ document.getElementById('out').textContent=JSON.stringify(q);
+ log(id+' WpiR → PIPE '+pipe+' '+c.modul+' · ANGENOMMEN · Ergebnis UNKNOWN')};
+log('START · WpiR Slave bereit');
+</script></body></html>

@@ -1,10 +1,41 @@
-<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WpiR Netzwerk</title><style>body{background:#050505;color:#0f6;font:14px monospace;padding:16px}button,input,select{font:inherit;background:#111;color:#eee;border:1px solid #0f6;border-radius:8px;padding:12px;margin:4px}pre{background:#000;border:1px solid #333;padding:12px;white-space:pre-wrap}.row{display:flex;flex-wrap:wrap}</style><h1>WpiR · NETZWERK</h1><p>Slave · keine eigenen Werte · keine Entscheidung · Pipe 3 / 6</p><div class="row"><select id="netz" aria-label="Netz"><option>UNKNOWN</option><option>LAN</option><option>WAN</option><option>WLAN</option><option>VPN</option><option>LOCAL</option></select><select id="pipe" aria-label="Pipe"><option>3</option><option>6</option></select><input id="call" value="PORT" aria-label="Call"><input id="text" value="Zugriff" aria-label="Text"></div><div class="row"><button id="go">WEITERREICHEN</button><button id="mess">BROWSER MESSEN</button><button id="halt">HALT</button></div><pre id="out">lädt WpiR.js …</pre><pre id="log">Zeuge leer</pre><script type="module">
-let W=null,halt=false,n=0;
+
+Nc Wpir Index Neu
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WpiR · NETZWERK</title><style>body{background:#050505;color:#0f6;font:14px monospace;padding:16px}button,input,select{font:inherit;background:#111;color:#eee;border:1px solid #0f6;border-radius:8px;padding:12px;margin:4px}pre{background:#000;border:1px solid #333;padding:12px;white-space:pre-wrap}.row{display:flex;flex-wrap:wrap}</style></head><body>
+<h1>WpiR · NETZWERK</h1><p>Slave · keine eigenen Werte · Pipe 3 / 6 · index weiß, tut, macht</p>
+<div class="row"><select id="netz"><option>UNKNOWN</option><option>LAN</option><option>WAN</option><option>WLAN</option><option>VPN</option><option>LOCAL</option></select>
+<select id="pipe"><option>3</option><option>6</option></select><input id="call" value="PORT"><input id="text" value="Zugriff"></div>
+<div class="row"><button id="go">WEITERREICHEN</button><button id="mess">BROWSER MESSEN</button><button id="haltBtn">HALT</button></div>
+<pre id="out">lädt …</pre><pre id="log"></pre>
+<script type="module">
+let W=null,halt=false,n=0,seen={};
+const out=document.getElementById('out'),logEl=document.getElementById('log');
 const zeige=x=>out.textContent=JSON.stringify(x,null,2);
-const zeuge=x=>{n++;log.textContent=(n==1?"":log.textContent+"\n")+n+" · "+x};
-try{({WµR:W}=await import("./WpiR.js"));zeige({modul:"WpiR.js",state:"bereit",netz:"UNKNOWN bis Wahl"})}catch(e){zeige({modul:"WpiR.js",state:"UNKNOWN",fehler:"fehlt oder URL Signatur",weiter:false})}
-go.onclick=()=>{if(halt)return zeige({state:"HALT",weiter:false});if(!W)return zeige({state:"UNKNOWN",grund:"WpiR.js fehlt",weiter:false});let r=W.run({role:1,call:call.value,netz:netz.value,pipe:+pipe.value,text:text.value});zeige(r);zeuge(r.netz+" Pipe "+r.pipe+" "+r.state)};
-mess.onclick=()=>{let c=navigator.connection||{};zeige({online:navigator.onLine,effectiveType:c.effectiveType||"UNKNOWN",downlink:c.downlink??"UNKNOWN",rtt:c.rtt??"UNKNOWN",saveData:c.saveData??"UNKNOWN",netz:"UNKNOWN, Browser sagt LAN/WAN nicht sicher"});zeuge("Browser Messung")};
-halt.onclick=()=>{halt=!halt;zeige({state:halt?"HALT":"WEITER bereit"});zeuge(halt?"HALT":"WEITER")};
+const zeuge=x=>{n++;logEl.textContent+=(n>1?"\n":"")+n+" · "+x};
+// WISSEN: beide Namen versuchen, µ und i, ALT bleibt Zeuge
+for(const name of ["./WµR.js","./WpiR.js"]){
+  try{const m=await import(name);W=m.WµR||m.WpiR||m.default||m;
+    if(W&&(W.run||typeof W==="function")){zeige({modul:name,state:"bereit"});zeuge("Modul geladen "+name);break}
+    W=null}catch(e){zeuge("nicht geladen "+name)}
+}
+if(!W){zeige({modul:"UNKNOWN",state:"lokaler Slave an",grund:"WµR.js / WpiR.js nicht erreichbar, index tut selber weiter"});zeuge("Fallback Slave an")}
+// TUN: lokaler Slave, klassifizieren nur Adresse, kein Wert erfinden
+const P3=["RAM","CPU","GPU","ROM","PORT","CALL"];
+function lokal(o){const w=String(o.call).trim().split(/\s+/)[0].toUpperCase();
+  const adresse=P3.includes(w)?3:6;
+  if(adresse!==o.pipe)return{state:"HALT",grund:"Wunsch Pipe "+o.pipe+" != Adresse Pipe "+adresse,weiter:false,netz:o.netz,pipe:o.pipe};
+  return{call:o.call,netz:o.netz,pipe:o.pipe,state:"ANGENOMMEN",ergebnis:"UNKNOWN · echtes Modul nicht dran",weiter:true}}
+// MACHEN
+document.getElementById('go').onclick=()=>{
+  const id="W"+(n+1);
+  if(halt)return zeige({id,state:"HALT",quittung:"ANGENOMMEN",weiter:false});
+  const o={role:1,call:document.getElementById('call').value,netz:document.getElementById('netz').value,pipe:+document.getElementById('pipe').value,text:document.getElementById('text').value};
+  let r;try{r=W&&W.run?W.run(o):lokal(o)}catch(e){r={state:"UNKNOWN",fehler:String(e.message||e),weiter:false}}
+  zeige({id,...r});zeuge(id+" "+(r.netz||o.netz)+" Pipe "+(r.pipe||o.pipe)+" "+r.state)};
+document.getElementById('mess').onclick=()=>{const c=navigator.connection||{};
+  zeige({online:navigator.onLine,effectiveType:c.effectiveType||"UNKNOWN",downlink:c.downlink??"UNKNOWN",rtt:c.rtt??"UNKNOWN",saveData:c.saveData??"UNKNOWN",netz:"UNKNOWN, Browser sagt LAN/WAN nicht sicher"});
+  zeuge("Browser Messung")};
+document.getElementById('haltBtn').onclick=function(){halt=!halt;this.textContent=halt?"WEITER":"HALT";
+  zeige({state:halt?"HALT":"WEITER bereit",quittung:"ANGENOMMEN"});zeuge(halt?"HALT":"WEITER")};
 addEventListener("online",()=>zeuge("online"));addEventListener("offline",()=>zeuge("offline"));
-</script></html>
+zeuge("START index weiß tut macht");
+</script></body></html>

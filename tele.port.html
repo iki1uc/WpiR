@@ -1,0 +1,30 @@
+
+Nc Faehigkeit Teleport
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NC.FAEHIGKEIT.TELEPORT</title><style>body{background:#050805;color:#f2ead1;font:14px ui-monospace,monospace;padding:1.5em;max-width:60em;margin:auto}.grid{display:grid;grid-template-columns:1fr 1fr;gap:1em}@media(max-width:700px){.grid{grid-template-columns:1fr}}.box{border:1px solid #2a3a25;border-radius:10px;padding:1em}.plug{border:1px solid #333;border-radius:8px;padding:.7em;margin:.6em 0}button{border:1px solid #00ff41;background:none;color:#00ff41;padding:.5em 1em;cursor:pointer;font-weight:700}code{color:#ffd11a}#log{color:#9cb09b}</style></head><body>
+<h1>NC.FAEHIGKEIT.TELEPORT</h1><p>Nicht Datei kopieren. Fähigkeit teleportieren, neu zusammengesetzt. 1 Klick = 1 Plug.</p>
+<div class="grid"><section class="box"><h2>QUELLE</h2><div id="src"></div></section>
+<section class="box"><h2>ZIEL HTML · leer am Start</h2><div id="dst"><p>UNKNOWN · noch keine Fähigkeit</p></div></section></div>
+<ol id="log"></ol>
+<script>'use strict';
+var PLUGS=[{"name": "COPY-KNOPF", "adresse": "plug://copy", "von": "BEOS Export", "braucht": "Text", "gibt": "Zwischenablage", "code": "navigator.clipboard.writeText(text)"}, {"name": "GEIST-STOPP", "adresse": "plug://geist-stopp", "von": "figur.en", "braucht": "Timer", "gibt": "PAUSE + Quittung", "code": "clearInterval(timer)"}, {"name": "NACHZAEHLEN", "adresse": "plug://nachzaehlen", "von": "Plug-Liste 44", "braucht": "gesamt, gezeigt", "gibt": "Rest ehrlich", "code": "gesamt-gezeigt"}, {"name": "HALT-QUITTUNG", "adresse": "plug://halt", "von": "NC.EYE.BRAIN", "braucht": "BRAIN CLOSED", "gibt": "ANGENOMMEN + HALT", "code": "{quittung:'ANGENOMMEN',lage:'HALT'}"}],done={};
+var src=document.getElementById('src'),dst=document.getElementById('dst'),logEl=document.getElementById('log');
+function log(t){var li=document.createElement('li');li.textContent=t;logEl.append(li)}
+PLUGS.forEach(function(p){var d=document.createElement('div');d.className='plug';
+ var b=document.createElement('button');b.textContent='TELEPORT '+p.name;
+ var info=document.createElement('div');info.textContent=p.adresse+' · von '+p.von+' · braucht '+p.braucht+' → gibt '+p.gibt;
+ var c=document.createElement('code');c.textContent=p.code;
+ b.onclick=function(){teleport(p)};d.append(b,info,c);src.append(d)});
+function teleport(p){
+ if(done[p.adresse]){log('QUITTUNG AUSGEFUEHRT doppelte id '+p.adresse);return}
+ done[p.adresse]=true;
+ if(dst.querySelector('p'))dst.replaceChildren();
+ var d=document.createElement('div');d.className='plug';
+ var h=document.createElement('b');h.textContent=p.name+' · läuft jetzt hier';
+ var out=document.createElement('div');
+ if(p.name==='COPY-KNOPF'){var b=document.createElement('button');b.textContent='COPY Test-Text';b.onclick=function(){navigator.clipboard&&navigator.clipboard.writeText('NC Test');out.textContent='kopiert (oder Browser UNKNOWN)'};d.append(h,b,out)}
+ else if(p.name==='NACHZAEHLEN'){out.textContent='44 - 19 = '+(44-19)+' Rest ehrlich';d.append(h,out)}
+ else if(p.name==='HALT-QUITTUNG'){out.textContent='ANGENOMMEN + lage HALT, kein MOVE';d.append(h,out)}
+ else if(p.name==='GEIST-STOPP'){var n=0,t=setInterval(function(){out.textContent='Takt '+(++n)},300);var b2=document.createElement('button');b2.textContent='STOPP';b2.onclick=function(){clearInterval(t);out.textContent='PAUSE · Quittung AUSGEFUEHRT'};d.append(h,b2,out)}
+ dst.append(d);log('TELEPORT '+p.adresse+' → ZIEL · Quittung AUSGEFUEHRT')}
+log('START · Ziel leer');
+</script></body></html>

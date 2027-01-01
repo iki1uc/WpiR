@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NC.KOERPER.GANZ</title>
+<style>body{margin:0;background:#050805;color:#eaf5ec;font:14px/1.6 ui-monospace,monospace}main{max-width:900px;margin:auto;padding:16px}
+h1{color:#00ff88}.box{border:1px solid #263629;background:#0b100c;padding:12px;margin-top:10px}iframe{width:100%;height:380px;border:1px solid #263629}
+.u{color:#ffd11a}.ok{color:#54e28a}button{font:inherit;background:#111a13;color:#eaf5ec;border:1px solid #263629;padding:8px 12px;cursor:pointer}ol{max-height:200px;overflow:auto}</style></head>
+<body><main><h1>NC.KOERPER.GANZ</h1>
+<p>Ganzer Körper, kein Stück allein. Claude stützt Tor, ai.org stützt Bezug, mein Glied stützt beide. Fehlt ein Organ = UNKNOWN, Körper sagt es, rät nix.</p>
+<div class="box"><b>KOPF</b> · EYE · BRAIN<br><span class="u" data-f="nc.eye.brain.html">UNKNOWN · nc.eye.brain.html noch nicht gesehen</span><br><small>sieht + entscheidet, CLOSED = HALT</small></div><div class="box"><b>TOR</b> · ZONE SCAN · Claude<br><span class="u" data-f="nc.unknown.zone.scan.html">UNKNOWN · nc.unknown.zone.scan.html noch nicht gesehen</span><br><small>prüft Zone vor MOVE, UNKNOWN bleibt UNKNOWN</small></div><div class="box"><b>BEZUG</b> · FIGUREN H B T Q D F · ai.org<br><span class="u" data-f="figur.en.hbtqdf.html">UNKNOWN · figur.en.hbtqdf.html noch nicht gesehen</span><br><small>Buchstabe zu Figur, nur dein Klick</small></div><div class="box"><b>HERZ</b> · QUITTUNG<br><span class="u" data-f="nc.quittung.html">UNKNOWN · nc.quittung.html noch nicht gesehen</span><br><small>Eingang / Ausgang, AUSGEFUEHRT NEIN UNKNOWN</small></div><div class="box"><b>HAND</b> · TELE.PORT · Pipe 3/6<br><span class="u" data-f="tele.port.html">UNKNOWN · tele.port.html noch nicht gesehen</span><br><small>greift + reicht weiter, Gate zu Gate</small></div><div class="box"><b>BEIN</b> · MOVE<br><span class="u" data-f="nc.unknown.zone.scan.html">UNKNOWN · nc.unknown.zone.scan.html noch nicht gesehen</span><br><small>1 Klick 1 Schritt, doppelte id nicht nochmal</small></div><div class="box"><b>RUECKGRAT</b> · ZEUGE LOG<br><span class="u" data-f="nc.glied.stuetze.html">UNKNOWN · nc.glied.stuetze.html noch nicht gesehen</span><br><small>nur ADD nie DELETE, ALT bleibt Zeuge</small></div>
+<div class="box"><h2>TOR im Körper · Claude</h2><iframe title="Claude" src="nc.unknown.zone.scan.html"></iframe></div>
+<div class="box"><h2>BEZUG im Körper · ai.org</h2><iframe title="ai.org" src="figur.en.hbtqdf.html"></iframe></div>
+<div class="box"><h2>RUECKGRAT · Zeuge nur ADD</h2><ol id="log"></ol><button id="copy">Log kopieren</button> <span id="st"></span></div>
+</main><script>
+var log=[];function add(t){log.push(new Date().toISOString()+' · '+t);
+document.getElementById('log').innerHTML=log.map(function(x){return '<li>'+x.replace(/[<>&]/g,'')+'</li>'}).join('')}
+document.querySelectorAll('[data-f]').forEach(function(el){var f=el.dataset.f;
+fetch(f,{method:'HEAD'}).then(function(r){if(r.ok){el.textContent='GESEHEN · '+f;el.className='ok';add('GESEHEN '+f)}
+else add('UNKNOWN '+f+' · '+r.status)}).catch(function(){add('UNKNOWN '+f+' · nicht erreichbar')})});
+window.addEventListener('message',function(e){if(e.data&&e.data.type==='zeuge')add('ZEUGE '+e.data.src+' · '+e.data.text)});
+document.getElementById('copy').onclick=function(){navigator.clipboard.writeText(log.join('\n')).then(function(){document.getElementById('st').textContent='kopiert'})};
+add('START · ganzer Körper · alle Organe UNKNOWN bis gesehen');
+</script></body></html>

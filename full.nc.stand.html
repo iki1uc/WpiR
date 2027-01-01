@@ -1,0 +1,26 @@
+
+Nc Koerper Ganz
+<!DOCTYPE html><html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NC.KOERPER.GANZ · PFAD-ZEUGE</title>
+<style>body{margin:0;background:#050805;color:#eaf5ec;font:14px/1.6 ui-monospace,monospace}main{max-width:900px;margin:auto;padding:16px}h1{color:#00ff88}.box{border:1px solid #263629;background:#0b100c;padding:12px;margin-top:10px}.u{color:#ffd11a}.ok{color:#54e28a}.no{color:#ff7777}button{font:inherit;background:#111a13;color:#eaf5ec;border:1px solid #263629;padding:8px 12px;cursor:pointer}ol{max-height:220px;overflow:auto}</style></head>
+<body><main><h1>NC.KOERPER.GANZ</h1>
+<p>Frontal: alle Organe sichtbar. Defensiv: kein Fake-PASS. PASS nur bei HTTP-Antwort. Bei file:// ehrlich UNKNOWN.</p>
+<div id="organe"></div>
+<div class="box"><h2>RUECKGRAT · Zeuge nur ADD</h2><ol id="log"></ol><button id="copy">Log kopieren</button> <span id="st"></span></div></main>
+<script>
+var ORGANE=[['KOPF','nc.eye.brain.html'],['TOR','nc.unknown.zone.scan.html'],['BEZUG','figur.en.hbtqdf.html'],['HERZ','nc.quittung.html'],['HAND','tele.port.html'],['RUECKGRAT','drift.nc.html'],['MAAS','maas.nc.html']];
+var log=[];function add(t){log.push(new Date().toISOString()+' · '+t);document.getElementById('log').innerHTML=log.map(function(x){return '<li>'+x.replace(/[<>&]/g,'')+'</li>'}).join('')}
+function kand(n){var s=n.replace(/\.html?$/i,'');return [n,s.toUpperCase()+'.HTM',s.toUpperCase()+'.HTML',s.toLowerCase()+'.htm'].filter(function(v,i,a){return a.indexOf(v)===i})}
+async function pfadZeuge(n){
+ if(location.protocol==='file:')return{status:'UNKNOWN',grund:'file:// · Browser kann Pfad nicht verlässlich prüfen',tried:kand(n)};
+ var tried=[];
+ for(var i=0;i<kand(n).length;i++){var p=kand(n)[i];tried.push(p);
+  try{var r=await fetch(p,{method:'HEAD'});if(r.ok)return{status:'PASS',found:p,tried:tried,grund:p===n?'Pfad wie erwartet':'Pfad war falsch: '+n+' → '+p}}catch(e){}}
+ return{status:'UNKNOWN',grund:'HTTP · kein Pfad antwortet',tried:tried}}
+ORGANE.forEach(function(o){var d=document.createElement('div');d.className='box';
+d.innerHTML='<b>'+o[0]+'</b> · '+o[1]+'<br><span class="u">prüfe Pfad…</span>';document.getElementById('organe').appendChild(d);
+pfadZeuge(o[1]).then(function(r){var s=d.querySelector('span');
+if(r.status==='PASS'){s.textContent='PASS · GESEHEN · '+r.found+' · '+r.grund;s.className='ok';add(o[0]+' PASS '+r.found)}
+else{s.textContent='UNKNOWN · '+r.grund+' · probiert: '+r.tried.join(' · ');s.className='u';add(o[0]+' UNKNOWN '+o[1]+' · '+r.grund)}})});
+document.getElementById('copy').onclick=function(){navigator.clipboard.writeText(log.join('\n')).then(function(){document.getElementById('st').textContent='kopiert'})};
+add('START · frontal sichtbar · defensiv kein Fake-PASS · Protokoll '+location.protocol);
+</script></body></html>

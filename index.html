@@ -1,5 +1,5 @@
 
-Nc Wpir Index Neu
+
 <!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WpiR · NETZWERK</title><style>body{background:#050505;color:#0f6;font:14px monospace;padding:16px}button,input,select{font:inherit;background:#111;color:#eee;border:1px solid #0f6;border-radius:8px;padding:12px;margin:4px}pre{background:#000;border:1px solid #333;padding:12px;white-space:pre-wrap}.row{display:flex;flex-wrap:wrap}</style></head><body>
 <h1>WpiR · NETZWERK</h1><p>Slave · keine eigenen Werte · Pipe 3 / 6 · index weiß, tut, macht</p>
 <div class="row"><select id="netz"><option>UNKNOWN</option><option>LAN</option><option>WAN</option><option>WLAN</option><option>VPN</option><option>LOCAL</option></select>
@@ -30,7 +30,7 @@ document.getElementById('go').onclick=()=>{
   if(halt)return zeige({id,state:"HALT",quittung:"ANGENOMMEN",weiter:false});
   const o={role:1,call:document.getElementById('call').value,netz:document.getElementById('netz').value,pipe:+document.getElementById('pipe').value,text:document.getElementById('text').value};
   let r;try{r=W&&W.run?W.run(o):lokal(o)}catch(e){r={state:"UNKNOWN",fehler:String(e.message||e),weiter:false}}
-  zeige({id,...r});zeuge(id+" "+(r.netz||o.netz)+" Pipe "+(r.pipe||o.pipe)+" "+r.state)};
+  zeige({id,...r});zeuge('CASE IN bewusst '+id+' '+o.call);zeuge('CASE OUT bewusst '+id+' '+(r.netz||o.netz)+" Pipe "+(r.pipe||o.pipe)+" "+r.state)};
 document.getElementById('mess').onclick=()=>{const c=navigator.connection||{};
   zeige({online:navigator.onLine,effectiveType:c.effectiveType||"UNKNOWN",downlink:c.downlink??"UNKNOWN",rtt:c.rtt??"UNKNOWN",saveData:c.saveData??"UNKNOWN",netz:"UNKNOWN, Browser sagt LAN/WAN nicht sicher"});
   zeuge("Browser Messung")};

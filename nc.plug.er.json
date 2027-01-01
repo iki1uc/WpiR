@@ -1,0 +1,34 @@
+[
+  {
+    "name": "COPY-KNOPF",
+    "adresse": "plug://copy",
+    "von": "BEOS Export",
+    "braucht": "Text",
+    "gibt": "Zwischenablage",
+    "code": "navigator.clipboard.writeText(text)"
+  },
+  {
+    "name": "GEIST-STOPP",
+    "adresse": "plug://geist-stopp",
+    "von": "figur.en",
+    "braucht": "Timer",
+    "gibt": "PAUSE + Quittung",
+    "code": "clearInterval(timer)"
+  },
+  {
+    "name": "NACHZAEHLEN",
+    "adresse": "plug://nachzaehlen",
+    "von": "Plug-Liste 44",
+    "braucht": "gesamt, gezeigt",
+    "gibt": "Rest ehrlich",
+    "code": "gesamt-gezeigt"
+  },
+  {
+    "name": "HALT-QUITTUNG",
+    "adresse": "plug://halt",
+    "von": "NC.EYE.BRAIN",
+    "braucht": "BRAIN CLOSED",
+    "gibt": "ANGENOMMEN + HALT",
+    "code": "{quittung:'ANGENOMMEN',lage:'HALT'}"
+  }
+]

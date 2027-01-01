@@ -1,0 +1,43 @@
+{
+  "name": "WpiR",
+  "rolle": "Slave, leitet nur weiter",
+  "pipeline3": {
+    "RAM": [
+      "BLOCK",
+      "CACHE",
+      "FLOW",
+      "STATE"
+    ],
+    "CPU": [
+      "LOAD",
+      "CYCLE",
+      "ENERGY",
+      "STATE"
+    ],
+    "GPU": [
+      "FRONT",
+      "DEPTH",
+      "FLOW",
+      "CORE"
+    ],
+    "ROM": [
+      "READ",
+      "WRITE",
+      "HOLD",
+      "BENCH"
+    ],
+    "PORT": [
+      "MA³-Verbindung"
+    ],
+    "CALL": [
+      "Ablage"
+    ]
+  },
+  "pipeline6": [
+    "externe Aufgaben",
+    "PORT CONNECT",
+    "MA³-Ableitungen",
+    "BENCH-Weiterleitungen",
+    "komplexe Aufgaben"
+  ]
+}

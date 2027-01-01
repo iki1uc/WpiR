@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FIGUREN · H B T Q D F</title>
+<style>
+:root{color-scheme:dark;--bg:#050805;--panel:#0b100c;--line:#263629;--text:#eaf5ec;--muted:#9bb0a0;--green:#00ff88;--gold:#ffd700;--red:#ff7777}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}
+main{max-width:1100px;margin:auto;padding:18px}
+h1{margin:0;color:var(--green);font-size:clamp(28px,7vw,52px)}
+h2{margin:0;font-size:15px;letter-spacing:.08em}
+p{color:var(--muted)}
+.panel{border:1px solid var(--line);background:var(--panel);padding:14px;margin-top:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+button{font:inherit;color:var(--text);background:#111a13;border:1px solid var(--line);padding:8px 12px;cursor:pointer}
+button:hover{border-color:var(--green)}
+button[aria-pressed=true]{border-color:var(--gold);color:var(--gold);background:#211d08}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+small,.muted{color:var(--muted)}
+#status{min-height:1.5em;color:var(--gold)}
+#relation{font-size:20px;color:var(--green);overflow-wrap:anywhere}
+#log{max-height:250px;overflow:auto;padding-left:24px}
+#log li{padding:4px 0;border-bottom:1px solid #1b261d;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#020402;border:1px solid var(--line);padding:10px;min-height:150px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.danger{border-color:var(--red);color:var(--red)}
+</style>
+</head>
+<body>
+<main>
+  <h1>FIGUREN · H B T Q D F</h1>
+  <p>Bezug entsteht nur durch deine Klicks. Vorhandene Bezüge bleiben als Zeugen erhalten.</p>
+
+  <section class="panel" aria-labelledby="letters-title">
+    <h2 id="letters-title">1 · Buchstaben wählen</h2>
+    <div class="row" id="letters" role="group" aria-label="Buchstaben"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="figures-title">
+    <h2 id="figures-title">2 · Figur wählen</h2>
+    <p class="muted">Figuren sind auswählbare Namen; es wird keine Bedeutung oder Zuordnung geraten.</p>
+    <div class="row" id="figures" role="group" aria-label="Figuren"></div>
+    <p id="status" role="status" aria-live="polite">Wähle einen Buchstaben, dann eine Figur.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="relation-title">
+    <h2 id="relation-title">Aktueller Bezug</h2>
+    <p id="relation">Kein Bezug gesetzt.</p>
+    <div class="actions">
+      <button id="halt" class="danger" aria-pressed="false">HALT: AUS</button>
+      <button id="resolve" disabled>Bezug lösen …</button>
+    </div>
+    <p class="muted">Lösen erfordert HALT und eine ausdrückliche Rückfrage. Der alte Bezug bleibt im Log.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="log-title">
+    <h2 id="log-title">Append-only-Log</h2>
+    <ol id="log"></ol>
+  </section>
+
+  <section class="panel" aria-labelledby="export-title">
+    <h2 id="export-title">Bezüge exportieren</h2>
+    <div class="actions">
+      <button id="export">JSON anzeigen</button>
+      <button id="copy">JSON kopieren</button>
+    </div>
+    <pre id="json" aria-live="polite">Noch kein Export erstellt.</pre>
+  </section>
+</main>
+
+<script>
+(function(){
+'use strict';
+
+const LETTERS=['H','B','T','Q','D','F'];
+const FIGURES=['FIGUR','FELD','ZELLE','ATOM','ELEMENT'];
+const KEY='figur.en.hbtqdf.v1';
+
+let state={selectedLetter:null,halt:false,relations:[],log:[]};
+
+try{
+  const saved=JSON.parse(localStorage.getItem(KEY)||'null');
+  if(saved&&Array.isArray(saved.relations)&&Array.isArray(saved.log)){
+    state=Object.assign(state,saved);
+  }
+}catch(_){}
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(_){}}
+function stamp(){return new Date().toLocaleString('de-DE')}
+function appendLog(action,data){
+  state.log.push({n:state.log.length+1,time:new Date().toISOString(),action,data});
+  save();
+  renderLog();
+}
+function currentRelation(){
+  for(let i=state.relations.length-1;i>=0;i--){
+    if(!state.relations[i].released)return state.relations[i];
+  }
+  return null;
+}
+function renderLetters(){
+  $('letters').innerHTML=LETTERS.map(x=>
+    '<button type="button" data-letter="'+x+'" aria-pressed="'+(state.selectedLetter===x)+'">'+x+'</button>'
+  ).join('');
+}
+function renderFigures(){
+  $('figures').innerHTML=FIGURES.map(x=>
+    '<button type="button" data-figure="'+x+'">'+x+'</button>'
+  ).join('');
+}
+function renderRelation(){
+  const r=currentRelation();
+  $('relation').textContent=r
+    ?r.letter+' → '+r.figure+' · gesetzt '+new Date(r.time).toLocaleString('de-DE')
+    :'Kein Bezug gesetzt.';
+  $('halt').textContent=state.halt?'HALT: EIN':'HALT: AUS';
+  $('halt').setAttribute('aria-pressed',String(state.halt));
+  $('resolve').disabled=!state.halt||!r;
+}
+function renderLog(){
+  $('log').innerHTML=state.log.length
+    ?state.log.map(e=>'<li>#'+e.n+' · '+esc(e.action)+' · '+esc(JSON.stringify(e.data))+' <small>('+esc(new Date(e.time).toLocaleString('de-DE'))+')</small></li>').join('')
+    :'<li class="muted">Noch kein Eintrag.</li>';
+}
+function render(){renderLetters();renderFigures();renderRelation();renderLog()}
+
+$('letters').addEventListener('click',e=>{
+  const b=e.target.closest('[data-letter]');
+  if(!b)return;
+  state.selectedLetter=b.dataset.letter;
+  $('status').textContent='Buchstabe '+state.selectedLetter+' gewählt. Jetzt eine Figur anklicken.';
+  appendLog('BUCHSTABE GEWÄHLT',{letter:state.selectedLetter});
+  render();
+});
+$('figures').addEventListener('click',e=>{
+  const b=e.target.closest('[data-figure]');
+  if(!b)return;
+  if(!state.selectedLetter){
+    $('status').textContent='Kein Buchstabe gewählt. Bezug bleibt UNKNOWN.';
+    return;
+  }
+  if(state.halt){
+    $('status').textContent='HALT aktiv. Bezug wird nicht geändert.';
+    return;
+  }
+  const r={letter:state.selectedLetter,figure:b.dataset.figure,time:new Date().toISOString(),released:false};
+  state.relations.push(r);
+  appendLog('BEZUG GESETZT',{letter:r.letter,figure:r.figure});
+  $('status').textContent='Bezug gesetzt: '+r.letter+' → '+r.figure;
+  renderRelation();
+});
+$('halt').addEventListener('click',()=>{
+  state.halt=!state.halt;
+  appendLog(state.halt?'HALT GESETZT':'HALT GELÖST',{halt:state.halt});
+  renderRelation();
+});
+$('resolve').addEventListener('click',()=>{
+  if(!state.halt){$('status').textContent='Lösen blockiert: HALT ist nicht aktiv.';return}
+  const r=currentRelation();
+  if(!r)return;
+  const answer=prompt('Rückfrage: Bezug '+r.letter+' → '+r.figure+' lösen? Tippe GENAU „JA“, um zu bestätigen.');
+  if(answer!=='JA'){
+    appendLog('LÖSEN ABGEBROCHEN',{letter:r.letter,figure:r.figure});
+    $('status').textContent='Keine bestätigte Rückfrage. Bezug bleibt bestehen.';
+    return;
+  }
+  r.released=true;
+  r.releasedAt=new Date().toISOString();
+  appendLog('BEZUG GELÖST · ALT BLEIBT ZEUGE',{letter:r.letter,figure:r.figure,releasedAt:r.releasedAt});
+  $('status').textContent='Bezug gelöst. Alter Bezug bleibt im Log und Export.';
+  renderRelation();
+});
+function exportData(){
+  return JSON.stringify({
+    file:'figur.en.hbtqdf.html',
+    version:1,
+    exportedAt:new Date().toISOString(),
+    selectedLetter:state.selectedLetter,
+    halt:state.halt,
+    relations:state.relations,
+    log:state.log
+  },null,2);
+}
+$('export').addEventListener('click',()=>{$('json').textContent=exportData()});
+$('copy').addEventListener('click',async()=>{
+  const text=exportData();
+  $('json').textContent=text;
+  try{
+    await navigator.clipboard.writeText(text);
+    $('status').textContent='JSON kopiert.';
+  }catch(_){
+    const area=document.createElement('textarea');
+    area.value=text;document.body.appendChild(area);area.select();
+    const ok=document.execCommand('copy');area.remove();
+    $('status').textContent=ok?'JSON kopiert.':'Kopieren nicht verfügbar; JSON steht im Panel.';
+  }
+});
+
+render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+
+Nc Glied Stuetze
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NC.GLIED.STUETZE · Körper</title>
+<style>body{margin:0;background:#050805;color:#eaf5ec;font:14px/1.5 ui-monospace,monospace}main{max-width:1000px;margin:auto;padding:16px}
+h1{color:#00ff88}.box{border:1px solid #263629;background:#0b100c;padding:12px;margin-top:12px}iframe{width:100%;height:420px;border:1px solid #263629;background:#000}
+button{font:inherit;background:#111a13;color:#eaf5ec;border:1px solid #263629;padding:8px 12px;cursor:pointer}ol{max-height:220px;overflow:auto}.u{color:#ffd11a}.ok{color:#54e28a}</style></head>
+<body><main><h1>NC.GLIED.STUETZE</h1>
+<p>Ich entscheide nix. Ich stütze: links Claude Zone Scan, rechts ai.org Bezug. Fehlt einer = UNKNOWN, kein Fake.</p>
+<div class="box"><h2>1 · CLAUDE stützen</h2><p id="s1" class="u">UNKNOWN · nc.unknown.zone.scan.html noch nicht gesehen</p>
+<iframe id="f1" title="Claude Zone Scan" src="nc.unknown.zone.scan.html"></iframe></div>
+<div class="box"><h2>2 · AI.ORG stützen</h2><p id="s2" class="u">UNKNOWN · figur.en.hbtqdf.html noch nicht gesehen</p>
+<iframe id="f2" title="ai.org Bezug" src="figur.en.hbtqdf.html"></iframe></div>
+<div class="box"><h2>3 · ZEUGE vom Glied, nur ADD</h2><ol id="log"></ol>
+<button id="copy">Log kopieren</button> <span id="st"></span></div></main>
+<script>
+var log=[];function add(t){log.push(new Date().toISOString()+' · '+t);
+document.getElementById('log').innerHTML=log.map(function(x){return '<li>'+x.replace(/[<>&]/g,'')+'</li>'}).join('')}
+function watch(id,sid,name){var f=document.getElementById(id);
+f.addEventListener('load',function(){try{var d=f.contentDocument;
+if(d&&d.title){document.getElementById(sid).textContent='GESEHEN · '+name+' · Titel: '+d.title;
+document.getElementById(sid).className='ok';add('GESEHEN '+name+' · '+d.title)}
+else add('UNKNOWN '+name+' · kein Titel gesehen')}catch(e){add('UNKNOWN '+name+' · nicht lesbar')}})}
+watch('f1','s1','Claude Zone Scan');watch('f2','s2','ai.org Bezug');
+window.addEventListener('message',function(e){if(e.data&&e.data.type==='zeuge')add('ZEUGE '+e.data.src+' · '+e.data.text)});
+document.getElementById('copy').onclick=function(){navigator.clipboard.writeText(log.join('\n')).then(function(){
+document.getElementById('st').textContent='kopiert'})};
+add('START · Glied steht · beide UNKNOWN bis gesehen');
+</script></body></html>
